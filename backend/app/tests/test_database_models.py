@@ -9,7 +9,7 @@ from app.models import Analysis, Plant, User
 
 
 def test_database_model_metadata_has_only_justified_tables():
-    assert set(Base.metadata.tables) == {"analyses", "plants", "users"}
+    assert set(Base.metadata.tables) == {"analyses", "plants", "users", "plant_images"}
     table = Analysis.__table__
     required_columns = {
         "id",

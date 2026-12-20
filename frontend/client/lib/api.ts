@@ -3,9 +3,16 @@ import type {
   AnalysisAssetsResponse,
   AnalysisLifecycleResponse,
   DashboardMetricsResponse,
+  PaginatedPlantScanHistoryResponse,
+  PaginatedTimelineResponse,
+  PlantAnalyticsResponse,
   PlantDetailResponse,
+  PlantDiseaseHistoryResponse,
   PlantPayload,
   PlantResponse,
+  PaginatedPlantResponse,
+  PlantSeverityProgressionResponse,
+  ScanComparisonResponse,
 } from "@shared/api";
 
 export type {
@@ -13,9 +20,16 @@ export type {
   AnalysisAssetsResponse,
   AnalysisLifecycleResponse,
   DashboardMetricsResponse,
+  PaginatedPlantScanHistoryResponse,
+  PaginatedTimelineResponse,
+  PlantAnalyticsResponse,
   PlantDetailResponse,
+  PlantDiseaseHistoryResponse,
   PlantPayload,
   PlantResponse,
+  PaginatedPlantResponse,
+  PlantSeverityProgressionResponse,
+  ScanComparisonResponse,
 } from "@shared/api";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "";
@@ -173,8 +187,9 @@ export const dashboardApi = {
 };
 
 export const plantsApi = {
-  getPlants(accessToken: string): Promise<PlantResponse[]> {
-    return authenticatedRequest<PlantResponse[]>("/api/v1/plants", accessToken);
+  async getPlants(accessToken: string): Promise<PlantResponse[]> {
+    const res = await authenticatedRequest<PaginatedPlantResponse | PlantResponse[]>("/api/v1/plants", accessToken);
+    return Array.isArray(res) ? res : res.items;
   },
 
   getPlant(
@@ -246,6 +261,80 @@ export const plantsApi = {
       `/api/v1/plants/${encodeURIComponent(plantId)}/scans/${encodeURIComponent(analysisId)}`,
       accessToken,
       { method: "DELETE" },
+    );
+  },
+
+  getPlantAnalyses(
+    plantId: string,
+    accessToken: string,
+    limit: number = 20,
+    offset: number = 0,
+    statusFilter?: string,
+  ): Promise<PaginatedPlantScanHistoryResponse> {
+    const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (statusFilter) query.set("status", statusFilter);
+    return authenticatedRequest<PaginatedPlantScanHistoryResponse>(
+      `/api/v1/plants/${encodeURIComponent(plantId)}/analyses?${query.toString()}`,
+      accessToken,
+    );
+  },
+
+  getPlantTimeline(
+    plantId: string,
+    accessToken: string,
+    limit: number = 50,
+    offset: number = 0,
+  ): Promise<PaginatedTimelineResponse> {
+    const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    return authenticatedRequest<PaginatedTimelineResponse>(
+      `/api/v1/plants/${encodeURIComponent(plantId)}/timeline?${query.toString()}`,
+      accessToken,
+    );
+  },
+
+  getPlantHealthHistory(
+    plantId: string,
+    accessToken: string,
+  ): Promise<PlantSeverityProgressionResponse> {
+    return authenticatedRequest<PlantSeverityProgressionResponse>(
+      `/api/v1/plants/${encodeURIComponent(plantId)}/health-history`,
+      accessToken,
+    );
+  },
+
+  getPlantDiseaseHistory(
+    plantId: string,
+    accessToken: string,
+  ): Promise<PlantDiseaseHistoryResponse> {
+    return authenticatedRequest<PlantDiseaseHistoryResponse>(
+      `/api/v1/plants/${encodeURIComponent(plantId)}/disease-history`,
+      accessToken,
+    );
+  },
+
+  getPlantAnalytics(
+    plantId: string,
+    accessToken: string,
+  ): Promise<PlantAnalyticsResponse> {
+    return authenticatedRequest<PlantAnalyticsResponse>(
+      `/api/v1/plants/${encodeURIComponent(plantId)}/analytics`,
+      accessToken,
+    );
+  },
+
+  comparePlantScans(
+    plantId: string,
+    analysisA: string,
+    analysisB: string,
+    accessToken: string,
+  ): Promise<ScanComparisonResponse> {
+    const query = new URLSearchParams({
+      analysis_a: analysisA,
+      analysis_b: analysisB,
+    });
+    return authenticatedRequest<ScanComparisonResponse>(
+      `/api/v1/plants/${encodeURIComponent(plantId)}/compare?${query.toString()}`,
+      accessToken,
     );
   },
 };

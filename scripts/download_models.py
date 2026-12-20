@@ -45,7 +45,7 @@ def main():
     manifest_path = repo_root / "artifacts" / "manifest.json"
 
     if not manifest_path.is_file():
-        print(f"❌ manifest not found at {manifest_path}", file=sys.stderr)
+        print(f"manifest not found at {manifest_path}", file=sys.stderr)
         sys.exit(1)
 
     with manifest_path.open("r", encoding="utf-8") as f:
@@ -57,14 +57,14 @@ def main():
     # The manifest wraps model entries under a "models" key.
     models = manifest.get("models", {})
     if not isinstance(models, dict):
-        print("❌ unexpected manifest format: 'models' is not a dict", file=sys.stderr)
+        print("unexpected manifest format: 'models' is not a dict", file=sys.stderr)
         sys.exit(1)
 
     for name, entry in models.items():
         url = entry.get("url")
         expected_hash = entry.get("sha256")
         if not url or not expected_hash:
-            print(f"⚠️  Skipping {name}: missing url or sha256", file=sys.stderr)
+            print(f" Skipping {name}: missing url or sha256", file=sys.stderr)
             continue
 
         target_rel = entry.get("path", f"artifacts/{name}")
@@ -72,20 +72,20 @@ def main():
         target_path.parent.mkdir(parents=True, exist_ok=True)
 
         if target_path.is_file() and verify_checksum(target_path, expected_hash):
-            print(f"✅ {name} already present and verified")
+            print(f"{name} already present and verified")
             continue
 
-        print(f"⬇️  Downloading {name} from {url} …")
+        print(f"⬇ Downloading {name} from {url} …")
         try:
             download(url, target_path)
         except Exception as exc:
-            print(f"❌ failed to download {name}: {exc}", file=sys.stderr)
+            print(f" failed to download {name}: {exc}", file=sys.stderr)
             continue
 
         if verify_checksum(target_path, expected_hash):
-            print(f"✅ {name} downloaded and checksum verified")
+            print(f"{name} downloaded and checksum verified")
         else:
-            print(f"❌ checksum mismatch for {name}", file=sys.stderr)
+            print(f"checksum mismatch for {name}", file=sys.stderr)
             target_path.unlink(missing_ok=True)
 
 

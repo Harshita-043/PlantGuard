@@ -10,6 +10,7 @@ from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.analysis import Analysis
+    from app.models.plant_image import PlantImage
     from app.models.user import User
 
 
@@ -30,6 +31,8 @@ class Plant(Base):
     species: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     location: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    image_object_key: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    thumbnail_object_key: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
@@ -37,4 +40,8 @@ class Plant(Base):
 
     user: Mapped["User"] = relationship(back_populates="plants")
     analyses: Mapped[list["Analysis"]] = relationship(back_populates="plant")
+    images: Mapped[list["PlantImage"]] = relationship(
+        back_populates="plant", cascade="all, delete-orphan", order_by="PlantImage.created_at.desc()"
+    )
+
 

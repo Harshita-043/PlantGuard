@@ -249,6 +249,39 @@ export interface PlantResponse extends PlantPayload {
   total_scans: number;
   health_status: string | null;
   latest_analysis: AnalysisLifecycleResponse | null;
+  image_object_key?: string | null;
+  image_url?: string | null;
+  thumbnail_object_key?: string | null;
+  thumbnail_url?: string | null;
+}
+
+export interface PlantImageResponse {
+  id: string;
+  plant_id: string;
+  original_object_key: string;
+  thumbnail_object_key?: string | null;
+  original_url?: string | null;
+  thumbnail_url?: string | null;
+  source_type: string;
+  analysis_id?: string | null;
+  created_at: string;
+  image_metadata?: Record<string, unknown> | null;
+}
+
+export interface PaginatedPlantImageResponse {
+  items: PlantImageResponse[];
+  total: number;
+  limit: number;
+  offset: number;
+  has_more: boolean;
+}
+
+export interface PaginatedPlantResponse {
+  items: PlantResponse[];
+  total: number;
+  limit: number;
+  offset: number;
+  has_more: boolean;
 }
 
 export interface PlantDetailResponse extends PlantResponse {
@@ -271,3 +304,124 @@ export interface TokenResponse {
   token_type: "bearer";
   expires_in: number;
 }
+
+// --- V4 Plant Health Timeline & Analytics ---
+
+export interface PlantScanSummaryResponse {
+  analysis_id: string;
+  plant_id: string;
+  created_at: string;
+  completed_at: string | null;
+  status: string;
+  processing_time_ms: number | null;
+  primary_diagnosis: string | null;
+  confidence: number | null;
+  severity_percentage: number | null;
+  is_ood: boolean | null;
+  health_status: string | null;
+  image_object_key: string | null;
+  image_url: string | null;
+}
+
+export interface PaginatedPlantScanHistoryResponse {
+  items: PlantScanSummaryResponse[];
+  total: number;
+  limit: number;
+  offset: number;
+  has_more: boolean;
+}
+
+export interface TimelineEventResponse {
+  event_id: string;
+  event_type: "plant_created" | "gallery_image_added" | "scan_completed" | "scan_failed" | "disease_detected";
+  event_timestamp: string;
+  title: string;
+  description: string;
+  related_analysis_id: string | null;
+  related_gallery_image_id: string | null;
+  metrics: Record<string, unknown> | null;
+}
+
+export interface PaginatedTimelineResponse {
+  items: TimelineEventResponse[];
+  total: number;
+  limit: number;
+  offset: number;
+  has_more: boolean;
+}
+
+export interface PlantSeverityObservation {
+  analysis_id: string;
+  timestamp: string;
+  severity_percentage: number | null;
+  is_usable: boolean;
+  health_status: string | null;
+  assessment: string | null;
+}
+
+export interface PlantSeverityProgressionResponse {
+  plant_id: string;
+  observations: PlantSeverityObservation[];
+  total_observations: number;
+  usable_observations: number;
+}
+
+export interface PlantDiseaseRecord {
+  analysis_id: string;
+  timestamp: string;
+  disease_name: string;
+  confidence: number | null;
+  severity_percentage: number | null;
+  is_first_detection: boolean;
+  is_ood: boolean;
+  is_model_prediction: boolean;
+}
+
+export interface PlantDiseaseHistoryResponse {
+  plant_id: string;
+  records: PlantDiseaseRecord[];
+  detected_diseases_summary: Record<string, number>;
+  caveat: string;
+}
+
+export interface PlantAnalyticsResponse {
+  plant_id: string;
+  total_scans: number;
+  successful_scans: number;
+  failed_scans: number;
+  partial_scans: number;
+  latest_scan_timestamp: string | null;
+  latest_disease_prediction: string | null;
+  latest_severity_percentage: number | null;
+  previous_severity_percentage: number | null;
+  severity_difference: number | null;
+  severity_interpretation: "increased" | "decreased" | "unchanged" | null;
+  most_frequent_disease: string | null;
+  gallery_image_count: number;
+  analytics_caveat: string;
+}
+
+export interface ScanComparisonDetail {
+  analysis_id: string;
+  timestamp: string;
+  status: string;
+  primary_diagnosis: string | null;
+  confidence: number | null;
+  severity_percentage: number | null;
+  is_ood: boolean;
+  health_status: string | null;
+  image_url: string | null;
+}
+
+export interface ScanComparisonResponse {
+  plant_id: string;
+  earlier_scan: ScanComparisonDetail;
+  later_scan: ScanComparisonDetail;
+  severity_difference: number | null;
+  confidence_difference: number | null;
+  disease_changed: boolean;
+  status_changed: boolean;
+  summary: string;
+  comparison_notes: string;
+}
+
