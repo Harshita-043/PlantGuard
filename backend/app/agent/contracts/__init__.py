@@ -1,3 +1,0 @@
-"""
-Agentic Core Contracts
-"""
