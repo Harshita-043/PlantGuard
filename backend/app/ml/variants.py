@@ -1,5 +1,7 @@
-"""Deterministic, integrity-checked selection of immutable model variants."""
+"""Deterministic, integrity-checked selection of immutable model variants.
 
+Uses model_manifest.json. The legacy manifest.json is only an inspection dump.
+"""
 from __future__ import annotations
 
 import hashlib

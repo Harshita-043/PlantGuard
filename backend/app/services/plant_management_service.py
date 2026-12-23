@@ -556,13 +556,14 @@ class ApplicationPlantManagementService(PlantManagementService):
         meta.update({"width": width, "height": height, "format": fmt})
 
         gallery_image = PlantImage(
-            id=img_id,
-            plant_id=plant.id,
-            original_object_key=orig_key,
-            thumbnail_object_key=thumb_key,
-            source_type="manual_upload",
-            analysis_id=None,
-            image_metadata=meta,
+        id=img_id,
+        plant_id=plant.id,
+        original_object_key=orig_key,
+        thumbnail_object_key=thumb_key,
+        source_type="manual_upload",
+        analysis_id=None,
+        image_metadata=meta,
+        created_at=datetime.now(timezone.utc),
         )
         self.db.add(gallery_image)
         try:
